@@ -48,6 +48,6 @@ conta, mas as falas não são citações reais.
 
 ## Entrega (26/11)
 - Videos Prontos/01 - O aviao que ficou sem combustivel.mp4 (33,3 s, 1080x1920, -14 LUFS) + DESCRICAO.txt
-- Para a proxima versao: mecanico pequeno demais no plano aberto do patio (~7 s); letras KG/LB dos sacos cortadas na balanca.
+- Corrigido em 26/11: mecanico em plano medio aos 7 s; etiquetas 1 KG / 1 LB planas e legiveis na balanca.
 - Render em 2K (--scale 1.3333) falha no Remotion (altura 2559,94); render feito em 1080x1920.
 

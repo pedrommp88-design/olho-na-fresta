@@ -151,8 +151,9 @@ export const clipboard = () => {
 };
 
 // ------------------------------------------------------------------ balança de dois pratos (quilo x libra)
-const sackTex = (txt: string, bg: string) => canvasTex(256, 256, (c) => {
-  c.fillStyle = bg; c.fillRect(0, 0, 256, 256); c.fillStyle = "#3a2418"; c.font = FONT(78); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, 128, 132);
+const sackTex = (txt: string, bg: string) => canvasTex(256, 128, (c) => {
+  c.fillStyle = bg; c.fillRect(0, 0, 256, 128); c.strokeStyle = "#3a2418"; c.lineWidth = 8; c.strokeRect(4, 4, 248, 120);
+  c.fillStyle = "#3a2418"; c.font = FONT(76); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, 128, 68);
 });
 export const balance = () => {
   const g = new THREE.Group();
@@ -172,10 +173,12 @@ export const balance = () => {
     pans.push(pan); g.add(pan);
   }
   // saco grande de 1 quilo (esquerda) e pacotinho de 1 libra (direita)
-  const kg = mesh(new THREE.SphereGeometry(0.85, 24, 18), toonMap(sackTex("1 KG", "#e6c993")), V(0, -1.75, 0), { cast: true }); kg.scale.set(1, 1.05, 0.8);
-  const lb = mesh(new THREE.SphereGeometry(0.55, 24, 18), toonMap(sackTex("1 LB", "#cfe0f2")), V(0, -2.0, 0), { cast: true }); lb.scale.set(1, 1.0, 0.8);
-  kg.rotation.y = -Math.PI / 2; lb.rotation.y = -Math.PI / 2;
-  pans[0].add(kg); pans[1].add(lb);
+  const kg = mesh(new THREE.SphereGeometry(0.85, 24, 18), toon("#e6c993"), V(0, -1.75, 0), { cast: true }); kg.scale.set(1, 1.05, 0.8);
+  const lb = mesh(new THREE.SphereGeometry(0.55, 24, 18), toon("#cfe0f2"), V(0, -2.0, 0), { cast: true }); lb.scale.set(1, 1.0, 0.8);
+  // etiqueta plana na frente de cada saco, virada pra câmera (+z), sem luz para ficar legível
+  const tagKg = mesh(new THREE.PlaneGeometry(1.0, 0.5), unlit(sackTex("1 KG", "#f7ecd2")), V(0, -1.7, 0.72), { noink: true });
+  const tagLb = mesh(new THREE.PlaneGeometry(0.9, 0.45), unlit(sackTex("1 LB", "#eef4fb")), V(0, -1.95, 0.5), { noink: true });
+  pans[0].add(kg, tagKg); pans[1].add(lb, tagLb);
   g.userData = { beam, pans };
   return g;
 };
