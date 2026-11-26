@@ -1,0 +1,10 @@
+﻿node_modules/
+out/
+*.mp4
+*.wav
+
+.venv/
+audio/_cache/
+
+public/ep01/
+
