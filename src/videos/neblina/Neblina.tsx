@@ -56,7 +56,10 @@ const Inner: React.FC = () => {
   const size = useThree((st) => st.size);
   const nopost = (getInputProps() as { nopost?: boolean }).nopost;
   const composer = useMemo(() => {
-    const c = new EffectComposer(gl, { multisampling: 4, frameBufferType: THREE.HalfFloatType });
+    // modo "rapido" (GitHub, sem placa de vídeo): sem suavização extra das bordas e sombra menor
+    const rapido = (getInputProps() as { rapido?: boolean }).rapido;
+    if (rapido) world.sun.shadow.mapSize.set(1024, 1024);
+    const c = new EffectComposer(gl, { multisampling: rapido ? 0 : 4, frameBufferType: THREE.HalfFloatType });
     c.addPass(new RenderPass(scene, camera));
     c.addPass(fx.ink);
     c.addPass(new EffectPass(camera, fx.lens.pre));

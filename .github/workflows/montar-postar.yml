@@ -106,9 +106,13 @@ jobs:
           set -o pipefail
           npx remotion browser ensure 2>&1 | tail -n 5
           # o registro completo fica no artefato (render.log); aqui aparece só o fim
-          npx remotion render src/index.ts "$COMP" "$SAIDA/video_mudo.mp4" --codec h264 --crf 18 --gl=swangle --concurrency=2 --log=verbose > "$SAIDA/render.log" 2>&1 \
+          # sem placa de vídeo o 3D é desenhado pelo processador: mais tempo por quadro e o modo "rapido"
+          INICIO=$(date +%s)
+          npx remotion render src/index.ts "$COMP" "$SAIDA/video_mudo.mp4" --codec h264 --crf 18 --gl=swangle --concurrency=4 \
+            --timeout=600000 --props='{"rapido":true}' --log=verbose > "$SAIDA/render.log" 2>&1 \
             || { echo "O RENDER FALHOU. Fim do registro:"; grep -v "Rendered\|Encoded" "$SAIDA/render.log" | tail -n 60; exit 1; }
           grep -v "Rendered\|Encoded" "$SAIDA/render.log" | tail -n 15
+          echo "Render levou $(( ($(date +%s) - INICIO) / 60 )) minutos."
 
       - name: Juntar o som e conferir
         id: qa
