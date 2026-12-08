@@ -9,4 +9,4 @@ VOCE (aliviado, mas confuso): Minha mãe mandou mensagem. Ela tá no portão.
 BIA (desconfiada, com medo crescente): Mas olha a localização dela. Diz que ela tá no hospital, do outro lado da cidade.
 MAE (doce demais, lenta, estranha e arrepiante, atrás de uma porta): Filho? Abre a porta. Eu vim te buscar.
 PROFESSOR (sussurrando com medo): Não responde. E não olha pra baixo da porta.
-VOCE (sussurrando em pânico): A neblina tá entrando por baixo da porta.
+VOCE (sussurrando em pânico): Ela tá entrando por baixo da porta.

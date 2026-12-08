@@ -12,7 +12,7 @@ export const POLL = 42.4;             // começa a tela "O que você faria?" (te
 // [tempo na voz final, tempo na coreografia] no começo de cada fala, e tudo estica junto.
 export const ANCH: [number, number][] = [
   [0, 0], [3.27, 3.84], [7.9, 7.73], [12.78, 11.65], [16.15, 15.17], [18.48, 17.32], [22.58, 21.22],
-  [27.3, 25.12], [34.55, 30.58], [40.02, 35.3], [43.34, 39.16], [45.99, 41.3], [47.09, 42.4],
+  [27.3, 25.12], [34.55, 30.58], [40.02, 35.3], [43.34, 39.16], [45.75, 41.3], [46.85, 42.4],
 ];
 const interp = (x: number, i: 0 | 1) => {
   const j = 1 - i;
