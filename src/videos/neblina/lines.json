@@ -1,68 +1,79 @@
 [
  {
   "texto": "Ninguém sai da sala! Fecha as janelas, agora!",
-  "voz": "pm_santa",
+  "voz": "professor",
+  "quem": "PROFESSOR",
   "t0": 0.0,
-  "t1": 3.036
+  "t1": 2.922
  },
  {
   "texto": "Que neblina é essa? Ela tá engolindo a quadra.",
-  "voz": "pm_alex",
-  "t0": 3.836,
-  "t1": 6.927
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 3.272,
+  "t1": 7.553
  },
  {
   "texto": "O Caio tava jogando bola lá fora. Cadê ele?",
-  "voz": "pf_dora",
-  "t0": 7.727,
-  "t1": 10.85
+  "voz": "bia",
+  "quem": "BIA",
+  "t0": 7.903,
+  "t1": 12.425
  },
  {
   "texto": "Ali! Tem alguém andando dentro da neblina.",
-  "voz": "pm_alex",
-  "t0": 11.65,
-  "t1": 14.373
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 12.775,
+  "t1": 15.797
  },
  {
   "texto": "Caio! Volta!",
-  "voz": "pf_dora",
-  "t0": 15.173,
-  "t1": 16.52
+  "voz": "bia",
+  "quem": "BIA",
+  "t0": 16.147,
+  "t1": 18.128
  },
  {
   "texto": "Esquece, menina. Quem entra na neblina não volta.",
-  "voz": "pm_santa",
-  "t0": 17.32,
-  "t1": 20.42
+  "voz": "professor",
+  "quem": "PROFESSOR",
+  "t0": 18.478,
+  "t1": 22.23
  },
  {
   "texto": "Minha mãe mandou mensagem. Ela tá no portão.",
-  "voz": "pm_alex",
-  "t0": 21.22,
-  "t1": 24.323
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 22.58,
+  "t1": 26.952
  },
  {
   "texto": "Mas olha a localização dela. Diz que ela tá no hospital, do outro lado da cidade.",
-  "voz": "pf_dora",
-  "t0": 25.123,
-  "t1": 29.783
+  "voz": "bia",
+  "quem": "BIA",
+  "t0": 27.302,
+  "t1": 34.203
  },
  {
   "texto": "Filho? Abre a porta. Eu vim te buscar.",
-  "voz": "pf_dora@0.82",
-  "t0": 30.583,
-  "t1": 34.499
+  "voz": "mae@estranha",
+  "quem": "MAE",
+  "t0": 34.553,
+  "t1": 39.675
  },
  {
   "texto": "Não responde. E não olha pra baixo da porta.",
-  "voz": "pm_santa",
-  "t0": 35.299,
-  "t1": 38.364
+  "voz": "professor",
+  "quem": "PROFESSOR",
+  "t0": 40.025,
+  "t1": 42.994
  },
  {
   "texto": "Ela tá entrando por baixo da porta.",
-  "voz": "pm_alex",
-  "t0": 39.164,
-  "t1": 41.299
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 43.344,
+  "t1": 45.749
  }
 ]

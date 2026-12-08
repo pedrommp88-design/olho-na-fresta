@@ -4,7 +4,8 @@ import { NOINK } from "../pisa/ink";
 import { FogWorld } from "./world";
 import { FPS, T, KNOCKS, POLL, shotAt, camAt, clamp01, sm, lerp } from "./story";
 import { V } from "../aviao/models";
-import LINES from "./lines.json";
+// tempos das falas na "coreografia" (a primeira gravação); a voz final é esticada até eles por warp (story.ts)
+import LINES from "./lines_cena.json";
 
 const back = (x: number) => { const u = clamp01(x), c1 = 1.9, c3 = c1 + 1; return 1 + c3 * (u - 1) ** 3 + c1 * (u - 1) ** 2; };
 type Line = { texto: string; voz: string; t0: number; t1: number };

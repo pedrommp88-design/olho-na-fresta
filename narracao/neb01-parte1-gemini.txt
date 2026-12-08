@@ -1,0 +1,12 @@
+# A Neblina — Parte 1 (vozes do Gemini). Formato: PERSONAGEM (jeito de falar): fala
+PROFESSOR (gritando, assustado, com urgência): Ninguém sai da sala! Fecha as janelas, agora!
+VOCE (adolescente, nervoso, falando baixo): Que neblina é essa? Ela tá engolindo a quadra.
+BIA (adolescente, preocupada, voz trêmula): O Caio tava jogando bola lá fora. Cadê ele?
+VOCE (assustado, apontando, rápido): Ali! Tem alguém andando dentro da neblina.
+BIA (gritando desesperada): Caio! Volta!
+PROFESSOR (sério, sombrio, voz baixa): Esquece, menina. Quem entra na neblina não volta.
+VOCE (aliviado, mas confuso): Minha mãe mandou mensagem. Ela tá no portão.
+BIA (desconfiada, com medo crescente): Mas olha a localização dela. Diz que ela tá no hospital, do outro lado da cidade.
+MAE (doce demais, lenta, estranha e arrepiante, atrás de uma porta): Filho? Abre a porta. Eu vim te buscar.
+PROFESSOR (sussurrando com medo): Não responde. E não olha pra baixo da porta.
+VOCE (sussurrando em pânico): Ela tá entrando por baixo da porta.

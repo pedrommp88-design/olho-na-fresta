@@ -6,8 +6,25 @@ import { V } from "../aviao/models";
 import { clamp01, sm, lerp } from "../aviao/story";
 
 export const FPS = 30;
-export const TOTAL = 1410;            // 47 s: falas até 42,1 s + votação
-export const POLL = 42.4;             // começa a tela "O que você faria?"
+export const TOTAL = 1410;            // 47 s na coreografia: falas até 42,1 s + votação
+export const POLL = 42.4;             // começa a tela "O que você faria?" (tempo da coreografia)
+// A coreografia foi montada sobre a 1ª gravação (Kokoro). A voz final (Gemini) tem outros tempos: ANCH liga
+// [tempo na voz final, tempo na coreografia] no começo de cada fala, e tudo estica junto.
+export const ANCH: [number, number][] = [
+  [0, 0], [3.27, 3.84], [7.9, 7.73], [12.78, 11.65], [16.15, 15.17], [18.48, 17.32], [22.58, 21.22],
+  [27.3, 25.12], [34.55, 30.58], [40.02, 35.3], [43.34, 39.16], [45.75, 41.3], [46.85, 42.4],
+];
+const interp = (x: number, i: 0 | 1) => {
+  const j = 1 - i;
+  if (x <= ANCH[0][i]) return ANCH[0][j];
+  for (let k = 0; k < ANCH.length - 1; k++) if (x <= ANCH[k + 1][i]) { const u = (x - ANCH[k][i]) / (ANCH[k + 1][i] - ANCH[k][i]); return ANCH[k][j] + u * (ANCH[k + 1][j] - ANCH[k][j]); }
+  return ANCH[ANCH.length - 1][j] + (x - ANCH[ANCH.length - 1][i]);
+};
+/** quadro do vídeo final -> quadro (fracionário) da coreografia */
+export const warpF = (f: number) => interp(f / FPS, 0) * FPS;
+/** segundo da coreografia -> segundo do vídeo final (para legendas, mensagens e votação) */
+export const unwarp = (s: number) => interp(s, 1);
+export const TOTAL_FINAL = Math.round((unwarp(POLL) + 4.6) * FPS); // votação fica 4,6 s na tela
 export const T = {
   agora: 2.3, quadra: 6.4, cade: 10.4, ali: 11.7, volta: 15.2, naoVolta: 19.6,
   msg: 21.2, portao: 23.6, localizacao: 25.4, hospital: 27.6, abre: 30.6, buscar: 33.9,

@@ -6,9 +6,21 @@ from dsp import SR, ns, rng, lp, hp, bp, pan, st, place, fades, colored, read_wa
 import sfx_gen as G
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "out", "neb01")
-DUR = 1410 / 30
+OUT = os.path.join(ROOT, "out", "neb01g")   # vozes do Gemini
+# Os tempos abaixo estão na "coreografia" (1ª gravação). W() leva cada um para o vídeo final, igual ao warp de
+# src/videos/neblina/story.ts (ANCH = [tempo na voz final, tempo na coreografia]).
+ANCH = [(0, 0), (3.27, 3.84), (7.9, 7.73), (12.78, 11.65), (16.15, 15.17), (18.48, 17.32), (22.58, 21.22),
+        (27.3, 25.12), (34.55, 30.58), (40.02, 35.3), (43.34, 39.16), (45.75, 41.3), (46.85, 42.4)]
+def W(s):
+    if s <= 0: return s
+    for (a1, b1), (a2, b2) in zip(ANCH, ANCH[1:]):
+        if s <= b2: return a1 + (s - b1) / (b2 - b1) * (a2 - a1)
+    return ANCH[-1][0] + (s - ANCH[-1][1])
+DUR = round((W(42.4) + 4.6) * 30) / 30      # igual ao TOTAL_FINAL do vídeo
 N = ns(DUR)
+_place = place
+def place(buf, x, t, gain=1.0):  # noqa: F811 — todo efeito é posto no tempo do vídeo final
+    return _place(buf, x, W(t), gain)
 KNOCKS = [30.3, 31.0, 31.7]
 POLL = 42.4
 
@@ -26,6 +38,7 @@ m2f = lambda m: 440 * 2 ** ((m - 69) / 12)
 # ------------------------------------------------------------------ trilha: colchão grave que sobe de tensão
 mus = np.zeros((2, N))
 def pad(t0, dur, midis, g, att=1.0):
+    dur = W(t0 + dur) - W(t0)  # o colchão estica junto com as falas
     n = ns(dur); tt = np.arange(n) / SR
     env = np.minimum(1, tt / att) * np.minimum(1, (dur - tt) / 0.8)
     for m in midis:
@@ -36,7 +49,7 @@ pad(0.0, 8.0, [45, 52], 0.10, 0.2)                   # alarme: lá grave
 pad(7.6, 9.8, [45, 48, 52], 0.08, 1.2)               # a neblina chegando (lá menor)
 pad(17.2, 13.5, [44, 47, 51], 0.08, 1.0)             # "não volta" -> mensagem: meio tom abaixo, mais escuro
 pad(30.4, 12.2, [43, 44, 50], 0.10, 0.6)             # a "mãe" na porta: cluster dissonante
-pad(POLL, DUR - POLL, [38, 45], 0.12, 0.3)           # votação: grave sustentado
+pad(POLL, 4.6, [38, 45], 0.12, 0.3)           # votação: grave sustentado
 # coração batendo (cena do celular até a porta), acelerando
 t = 21.0; bpm = 70
 while t < 42.2:
@@ -62,7 +75,7 @@ place(sfx, pan(norm(sir, 0.18), -0.3), 0.0)
 # burburinho da sala no começo
 place(sfx, st(G.babble(4.0, rng(3), 1.0, 1.0)) * 0.10 if G.babble(0.1, rng(3), 1.0, 1.0).ndim == 1 else G.babble(4.0, rng(3), 1.0, 1.0) * 0.10, 0.2)
 # vento/neblina abafado lá fora, crescendo
-n = ns(DUR); tt = np.arange(n) / SR
+n = N; tt = np.arange(n) / SR
 wind = lp(colored(n, rng(7), -1.0), 500) * (0.2 + 0.8 * np.clip((tt - 3) / 20, 0, 1))
 place(sfx, st(norm(wind, 0.25)), 0)
 # janela batendo / passos do professor até a porta
@@ -88,7 +101,7 @@ n = ns(4.0); tt = np.arange(n) / SR
 hiss = bp(colored(n, rng(50), 0), 600, 5000) * np.clip(tt / 3.5, 0, 1) ** 1.5
 place(sfx, pan(norm(hiss, 0.3), -0.4), 38.6)
 # "tic" da votação
-for k in range(int((DUR - POLL - 0.6) / 0.5)):
+for k in range(int((4.6 - 0.6) / 0.5)):
     place(sfx, st(tone(2200, 0.05, (1,), 0.012) * 0.08), POLL + 0.5 + k * 0.5)
 sfx = fades(sfx, 0.01, 1.0)
 

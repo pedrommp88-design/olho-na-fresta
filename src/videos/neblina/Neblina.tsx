@@ -11,10 +11,12 @@ import { LensBlur } from "../pisa/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../pisa/grade";
 import { FogWorld } from "./world";
 import { updateWorld, focusAt } from "./animate";
-import { TOTAL, FPS, POLL, T, shotAt } from "./story";
+import { TOTAL_FINAL, FPS, POLL, T, shotAt, warpF, unwarp } from "./story";
+// tempos no vídeo final (a voz do Gemini); a cena 3D roda na coreografia via warpF
+const PN = unwarp(POLL), MSG = unwarp(T.msg), ABRE = unwarp(T.abre), LOC = unwarp(T.localizacao);
 import LINES from "./lines.json";
 
-export const NEBLINA_FRAMES = TOTAL;
+export const NEBLINA_FRAMES = TOTAL_FINAL;
 
 /** lente olho de peixe: curva as bordas como câmera de ação presa na cabeça */
 class FisheyeEffect extends Effect {
@@ -38,7 +40,7 @@ const fwd = new THREE.Vector3();
 const CINF: Record<number, number> = { 1: 9, 2: 4, 3: 12, 4: 5, 5: 11, 6: 8, 7: 14, 8: 12, 9: 8, 10: 13, 11: 9 };
 
 const Inner: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = warpF(useCurrentFrame());
   const { camera, scene } = useThree();
   const world = useMemo(() => new FogWorld(), []);
   const fx = useMemo(() => ({
@@ -80,7 +82,7 @@ type Line = { texto: string; voz: string; t0: number; t1: number };
 const FONT = "'Segoe UI', Helvetica, Arial, sans-serif";
 const Legenda: React.FC<{ t: number }> = ({ t }) => {
   const l = (LINES as Line[]).find((x) => t >= x.t0 - 0.05 && t <= x.t1 + 0.3);
-  if (!l || t >= POLL) return null;
+  if (!l || t >= PN) return null;
   const estranha = l.voz.includes("@");
   return (
     <div style={{ position: "absolute", top: "60%", left: 70, right: 70, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 50, lineHeight: 1.18,
@@ -89,9 +91,9 @@ const Legenda: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 const Mensagem: React.FC<{ t: number }> = ({ t }) => {
-  if (t < T.msg || t >= T.abre) return null;
-  const loc = t >= T.localizacao + 0.3;
-  const o = interpolate(t, [T.msg, T.msg + 0.25], [0, 1], { extrapolateRight: "clamp" });
+  if (t < MSG || t >= ABRE) return null;
+  const loc = t >= LOC + 0.3;
+  const o = interpolate(t, [MSG, MSG + 0.25], [0, 1], { extrapolateRight: "clamp" });
   return (
     <div style={{ position: "absolute", top: 150, left: 60, right: 60, opacity: o, background: "#ffffff", borderRadius: 26, padding: "26px 34px", fontFamily: FONT, boxShadow: "0 8px 30px rgba(0,0,0,.35)" }}>
       <div style={{ color: "#2f9a5f", fontWeight: 800, fontSize: 32 }}>{loc ? "📍 Localização" : "Mãe"}</div>
@@ -100,10 +102,10 @@ const Mensagem: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 const Votacao: React.FC<{ t: number }> = ({ t }) => {
-  if (t < POLL) return null;
-  const o = interpolate(t, [POLL, POLL + 0.5], [0, 1], { extrapolateRight: "clamp" });
+  if (t < PN) return null;
+  const o = interpolate(t, [PN, PN + 0.5], [0, 1], { extrapolateRight: "clamp" });
   const btn = (cor: string, emoji: string, txt: string, sub: string, d: number) => (
-    <div style={{ background: cor, borderRadius: 26, padding: "26px 36px", marginTop: 30, transform: `scale(${interpolate(t, [POLL + d, POLL + d + 0.3], [0.85, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })})` }}>
+    <div style={{ background: cor, borderRadius: 26, padding: "26px 36px", marginTop: 30, transform: `scale(${interpolate(t, [PN + d, PN + d + 0.3], [0.85, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })})` }}>
       <div style={{ color: "#fff", fontWeight: 900, fontSize: 60 }}>{emoji} {txt}</div>
       <div style={{ color: "rgba(255,255,255,.85)", fontWeight: 700, fontSize: 30, marginTop: 4 }}>{sub}</div>
     </div>
@@ -128,11 +130,11 @@ export const NeblinaShort: React.FC = () => {
         camera={{ fov: 72, near: 0.04, far: 1500 }}>
         <Inner />
       </ThreeCanvas>
-      {t < POLL && <div style={{ position: "absolute", top: 70, left: 60, background: "#d23a2f", color: "#fff", fontFamily: FONT, fontWeight: 900, fontSize: 40, padding: "8px 26px", borderRadius: 14, border: "4px solid #ffffff" }}>PARTE 1</div>}
+      {t < PN && <div style={{ position: "absolute", top: 70, left: 60, background: "#d23a2f", color: "#fff", fontFamily: FONT, fontWeight: 900, fontSize: 40, padding: "8px 26px", borderRadius: 14, border: "4px solid #ffffff" }}>PARTE 1</div>}
       <Mensagem t={t} />
       <Legenda t={t} />
       <Votacao t={t} />
-      {withAudio && <Audio src={staticFile("neb01/mix.wav")} />}
+      {withAudio && <Audio src={staticFile("neb01g/mix.wav")} />}
     </AbsoluteFill>
   );
 };
