@@ -108,8 +108,8 @@ jobs:
           # o registro completo fica no artefato (render.log); aqui aparece só o fim
           # sem placa de vídeo o 3D é desenhado pelo processador: mais tempo por quadro e o modo "rapido"
           INICIO=$(date +%s)
-          # o GitHub grátis em repositório privado tem 2 núcleos: 2 quadros ao mesmo tempo
-          npx remotion render src/index.ts "$COMP" "$SAIDA/video_mudo.mp4" --codec h264 --crf 18 --gl=swangle --concurrency=2 \
+          # repositório público: 4 núcleos no GitHub grátis -> 4 quadros ao mesmo tempo (o Remotion confere e recusa se tiver menos)
+          npx remotion render src/index.ts "$COMP" "$SAIDA/video_mudo.mp4" --codec h264 --crf 18 --gl=swangle --concurrency=$(nproc) \
             --timeout=600000 --props='{"rapido":true}' --log=verbose > "$SAIDA/render.log" 2>&1 &
           PID=$!
           # mostra o progresso a cada 2 minutos
