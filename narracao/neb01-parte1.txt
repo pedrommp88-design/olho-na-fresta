@@ -1,0 +1,11 @@
+[pm_santa] Ninguém sai da sala! Fecha as janelas, agora!
+[pm_alex] Que neblina é essa? Ela tá engolindo a quadra.
+[pf_dora] O Caio tava jogando bola lá fora. Cadê ele?
+[pm_alex] Ali! Tem alguém andando dentro da neblina.
+[pf_dora] Caio! Volta!
+[pm_santa] Esquece, menina. Quem entra na neblina não volta.
+[pm_alex] Minha mãe mandou mensagem. Ela tá no portão.
+[pf_dora] Mas olha a localização dela. Diz que ela tá no hospital, do outro lado da cidade.
+[pf_dora@0.82] Filho? Abre a porta. Eu vim te buscar.
+[pm_santa] Não responde. E não olha pra baixo da porta.
+[pm_alex] Ela tá entrando por baixo da porta.

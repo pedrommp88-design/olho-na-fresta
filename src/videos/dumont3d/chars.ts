@@ -19,7 +19,7 @@ export const toon = (c: string) => {
 };
 export const GRADMAP = GRAD;
 
-export type Face = "smile" | "grin" | "laugh" | "shock" | "proud" | "neutral" | "cheer" | "talk";
+export type Face = "smile" | "grin" | "laugh" | "shock" | "proud" | "neutral" | "cheer" | "talk" | "blank";
 const INKC = "#241726";
 const faceCache = new Map<string, THREE.CanvasTexture>();
 /** rosto no estilo dos bonecos da Pisa: olhos ovais pretos com brilho, sobrancelha grossa, boca expressiva */
@@ -31,6 +31,17 @@ export const faceTex = (expr: Face, mustache: boolean, blink: number, mouth = 0)
   cv.width = cv.height = 512;
   const g = cv.getContext("2d")!;
   g.fillStyle = INKC; g.strokeStyle = INKC; g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = 17;
+  if (expr === "blank") {
+    // olhar vazio (zumbi do canal de suspense): olhos brancos sem pupila, olheira escura, boca entreaberta
+    for (const x of [190, 322]) {
+      g.fillStyle = "rgba(36,23,38,.55)"; g.beginPath(); g.ellipse(x, 244, 40, 46, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#f2f4ea"; g.beginPath(); g.ellipse(x, 236, 25, 28, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = INKC; g.lineWidth = 7; g.stroke();
+    }
+    g.fillStyle = INKC; g.beginPath(); g.ellipse(256, 372, 24, 16, 0.1, 0, Math.PI * 2); g.fill();
+    const tb = new THREE.CanvasTexture(cv); tb.colorSpace = THREE.SRGBColorSpace; tb.anisotropy = 8; faceCache.set(key, tb);
+    return tb;
+  }
   const shut = blink >= 1 || expr === "laugh" || expr === "cheer";
   const eye = (x: number, y: number, rx: number, ry: number) => {
     if (shut) { g.beginPath(); g.moveTo(x - rx - 4, y + 6); g.quadraticCurveTo(x, y - ry * 1.0, x + rx + 4, y + 6); g.stroke(); return; }
