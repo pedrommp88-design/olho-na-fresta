@@ -108,9 +108,13 @@ jobs:
           # o registro completo fica no artefato (render.log); aqui aparece só o fim
           # sem placa de vídeo o 3D é desenhado pelo processador: mais tempo por quadro e o modo "rapido"
           INICIO=$(date +%s)
-          npx remotion render src/index.ts "$COMP" "$SAIDA/video_mudo.mp4" --codec h264 --crf 18 --gl=swangle --concurrency=4 \
-            --timeout=600000 --props='{"rapido":true}' --log=verbose > "$SAIDA/render.log" 2>&1 \
-            || { echo "O RENDER FALHOU. Fim do registro:"; grep -v "Rendered\|Encoded" "$SAIDA/render.log" | tail -n 60; exit 1; }
+          # o GitHub grátis em repositório privado tem 2 núcleos: 2 quadros ao mesmo tempo
+          npx remotion render src/index.ts "$COMP" "$SAIDA/video_mudo.mp4" --codec h264 --crf 18 --gl=swangle --concurrency=2 \
+            --timeout=600000 --props='{"rapido":true}' --log=verbose > "$SAIDA/render.log" 2>&1 &
+          PID=$!
+          # mostra o progresso a cada 2 minutos
+          while kill -0 $PID 2>/dev/null; do sleep 120; echo "$(( ($(date +%s) - INICIO) / 60 )) min: $(grep -o 'Rendered [0-9]*/[0-9]*' "$SAIDA/render.log" | tail -n 1)"; done
+          wait $PID || { echo "O RENDER FALHOU. Fim do registro:"; grep -v "Rendered\|Encoded" "$SAIDA/render.log" | tail -n 60; exit 1; }
           grep -v "Rendered\|Encoded" "$SAIDA/render.log" | tail -n 15
           echo "Render levou $(( ($(date +%s) - INICIO) / 60 )) minutos."
 
