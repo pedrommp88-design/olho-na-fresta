@@ -4,5 +4,6 @@
   "comp": "Neblina01",
   "src": "src/videos/neblina",
   "audio": "audio/neb01.py",
-  "video": "A Neblina - Parte 1.mp4"
+  "video": "A Neblina - Parte 1.mp4",
+  "vozes": "gemini (falas guardadas em falas/)"
 }
