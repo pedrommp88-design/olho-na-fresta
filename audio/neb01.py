@@ -5,12 +5,16 @@ import numpy as np
 from dsp import SR, ns, rng, lp, hp, bp, pan, st, place, fades, colored, read_wav, write_wav
 import sfx_gen as G
 
+import json, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "out", "neb01g")   # vozes do Gemini
+# pasta das vozes do Gemini (voice.wav + lines.json); no GitHub vem como argumento
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out", "neb01g")
 # Os tempos abaixo estão na "coreografia" (1ª gravação). W() leva cada um para o vídeo final, igual ao warp de
-# src/videos/neblina/story.ts (ANCH = [tempo na voz final, tempo na coreografia]).
-ANCH = [(0, 0), (3.27, 3.84), (7.9, 7.73), (12.78, 11.65), (16.15, 15.17), (18.48, 17.32), (22.58, 21.22),
-        (27.3, 25.12), (34.55, 30.58), (40.02, 35.3), (43.34, 39.16), (45.75, 41.3), (46.85, 42.4)]
+# src/videos/neblina/story.ts: o começo de cada fala na voz final liga ao começo da mesma fala na coreografia.
+_fin = json.load(open(os.path.join(OUT, "lines.json"), encoding="utf-8"))
+_cen = json.load(open(os.path.join(ROOT, "src", "videos", "neblina", "lines_cena.json"), encoding="utf-8"))
+assert len(_fin) == len(_cen), "o número de falas mudou: refaça a coreografia"
+ANCH = [(0, 0)] + [(a["t0"], b["t0"]) for a, b in zip(_fin[1:], _cen[1:])] + [(_fin[-1]["t1"], _cen[-1]["t1"]), (_fin[-1]["t1"] + 1.1, 42.4)]
 def W(s):
     if s <= 0: return s
     for (a1, b1), (a2, b2) in zip(ANCH, ANCH[1:]):

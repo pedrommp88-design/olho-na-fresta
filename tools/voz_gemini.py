@@ -33,6 +33,10 @@ VOZES = {
 
 
 def chave() -> str:
+    import os
+    if os.environ.get("GEMINI_API_KEY"):  # no GitHub a chave vem do segredo
+        return os.environ["GEMINI_API_KEY"].strip()
+    if not (RAIZ / ".env").exists(): sys.exit("Falta a chave do Gemini (.env ou segredo GEMINI_API_KEY)")
     for linha in (RAIZ / ".env").read_text(encoding="utf-8").splitlines():
         if linha.strip().startswith("GEMINI_API_KEY="):
             k = linha.split("=", 1)[1].strip().strip('"')

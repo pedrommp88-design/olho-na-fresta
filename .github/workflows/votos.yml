@@ -1,0 +1,40 @@
+name: Votos
+# Todo dia às 5h30 (Brasília), antes da rotina do Claude: lê os comentários da última parte postada de cada série,
+# conta os votos e anota a opção vencedora no VOTOS.md (só se a linha ainda estiver vazia).
+on:
+  schedule:
+    - cron: '30 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: votos
+  cancel-in-progress: false
+
+jobs:
+  contar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Contar os votos
+        env:
+          GOOGLE_CLIENT_JSON: ${{ secrets.GOOGLE_CLIENT_JSON }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          [ -f "Videos Prontos/postados.json" ] || { echo "Nada postado ainda." | tee ultima-contagem-votos.txt; exit 0; }
+          node tools/votos.mjs 2>&1 | tee ultima-contagem-votos.txt
+      - name: Guardar no repositório
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add series/*/VOTOS.md ultima-contagem-votos.txt 2>/dev/null || true
+          git commit -m "Contagem automática dos votos" || echo "Nada novo"
+          git pull --rebase origin main || true
+          git push origin HEAD:main || echo "Não consegui enviar"

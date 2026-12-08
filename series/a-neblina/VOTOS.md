@@ -1,0 +1,9 @@
+# Votos do público: A Neblina
+
+Todo dia às 5h30 o GitHub (`.github/workflows/votos.yml` + `tools/votos.mjs`) lê os comentários da última parte postada,
+conta os votos (um por pessoa) e anota aqui a opção que ganhou. O Pedro também pode anotar na mão; o que já estiver
+anotado não é trocado. A rotina lê este arquivo antes de escrever a parte seguinte.
+
+| Parte | Decisão | Vencedora (A ou B) | Anotado em |
+|---|---|---|---|
+| 1 | A: ABRIR / B: QUIETO | | |

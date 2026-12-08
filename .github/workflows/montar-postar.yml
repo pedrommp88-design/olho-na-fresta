@@ -1,0 +1,153 @@
+name: Montar e postar
+# Monta uma parte da série (vozes do Gemini, som, render 3D, conferência) e posta no canal Olho na Fresta.
+# Roda quando:
+#   - um commit com "[postar]" na mensagem muda series/*/partes/*/parte.json (a rotina do Claude faz isso);
+#   - alguém manda rodar na mão (Actions > Montar e postar > Run workflow).
+# Só posta se o vídeo passar na conferência (duração certa, sem quadro preto nem congelado).
+on:
+  push:
+    paths:
+      - 'series/*/partes/*/parte.json'
+  workflow_dispatch:
+    inputs:
+      parte:
+        description: 'Pasta da parte, por exemplo series/a-neblina/partes/01'
+        required: true
+      postar:
+        description: 'Postar no YouTube? (sim ou nao)'
+        required: false
+        default: 'nao'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: montar-postar
+  cancel-in-progress: false
+
+jobs:
+  montar:
+    # "[testar]" na mensagem: monta e confere tudo, mas NUNCA posta
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[postar]') || contains(github.event.head_commit.message, '[testar]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Qual parte e se pode postar
+        id: v
+        env:
+          PARTE_ENTRADA: ${{ inputs.parte }}
+          POSTAR_ENTRADA: ${{ inputs.postar }}
+          MENSAGEM: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -n "$PARTE_ENTRADA" ]; then P="$PARTE_ENTRADA"; else
+            P=$(git diff --name-only HEAD~1 HEAD -- 'series/*/partes/*/parte.json' | head -1 | xargs -r dirname); fi
+          case "$P" in series/*/partes/*) ;; *) echo "Pasta inválida: $P"; exit 1;; esac
+          [ -f "$P/parte.json" ] || { echo "Não existe $P/parte.json"; exit 1; }
+          PODE=nao
+          [ "$POSTAR_ENTRADA" = "sim" ] && PODE=sim
+          case "$MENSAGEM" in *"[postar]"*) PODE=sim;; esac
+          case "$MENSAGEM" in *"[testar]"*) PODE=nao;; esac
+          echo "pasta=$P" >> "$GITHUB_OUTPUT"
+          echo "pode_postar=$PODE" >> "$GITHUB_OUTPUT"
+          for k in comp src audio video; do echo "$k=$(node -p "require('./$P/parte.json').$k")" >> "$GITHUB_OUTPUT"; done
+          echo "saida=out/$(basename "$(dirname "$(dirname "$P")")")-$(basename "$P")" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependências
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji fonts-dejavu > /dev/null
+          npm ci || npm install
+          python -m pip install -q numpy scipy
+
+      - name: Vozes (Gemini)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          P: ${{ steps.v.outputs.pasta }}
+          SAIDA: ${{ steps.v.outputs.saida }}
+          SRC: ${{ steps.v.outputs.src }}
+        run: |
+          # modelo principal; se a cota grátis do dia acabar, termina as falas que faltam com o outro modelo
+          python tools/voz_gemini.py "$P/roteiro.txt" "$SAIDA" gemini-3.8-flash-tts \
+            || python tools/voz_gemini.py "$P/roteiro.txt" "$SAIDA" gemini-2.5-flash-preview-tts gemini-3.8-flash-tts
+          cp "$SAIDA/lines.json" "$SRC/lines.json"
+
+      - name: Som
+        env:
+          SAIDA: ${{ steps.v.outputs.saida }}
+          AUDIO: ${{ steps.v.outputs.audio }}
+        run: |
+          python "$AUDIO" "$PWD/$SAIDA"
+          ffmpeg -y -loglevel error -i "$SAIDA/mix_bruto.wav" -af "loudnorm=I=-14:TP=-1.0:LRA=11" -ar 48000 -c:a pcm_s24le "$SAIDA/mix.wav"
+
+      - name: Render 3D
+        env:
+          SAIDA: ${{ steps.v.outputs.saida }}
+          COMP: ${{ steps.v.outputs.comp }}
+        run: |
+          npx remotion render src/index.ts "$COMP" "$SAIDA/video_mudo.mp4" --codec h264 --crf 18 --gl=swangle --concurrency=2 --log=info 2>&1 | grep -v "Rendered\|Encoded" | tail -n 30
+
+      - name: Juntar o som e conferir
+        id: qa
+        env:
+          SAIDA: ${{ steps.v.outputs.saida }}
+          VIDEO: ${{ steps.v.outputs.video }}
+          P: ${{ steps.v.outputs.pasta }}
+        run: |
+          mkdir -p "Videos Prontos"
+          ffmpeg -y -loglevel error -i "$SAIDA/video_mudo.mp4" -i "$SAIDA/mix.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -shortest "Videos Prontos/$VIDEO"
+          cp "$P/DESCRICAO.txt" "Videos Prontos/${VIDEO%.mp4} - DESCRICAO.txt"
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "Videos Prontos/$VIDEO")
+          PROBLEMAS=$(ffmpeg -hide_banner -nostats -i "Videos Prontos/$VIDEO" -vf "blackdetect=d=0.15:pix_th=0.08,freezedetect=n=0.002:d=1.5" -an -f null - 2>&1 | grep -c "black_start\|freeze_start" || true)
+          echo "Duração: $DUR s | problemas (preto/congelado): $PROBLEMAS" | tee resultado-montagem.txt
+          OK=sim
+          awk "BEGIN{exit !($DUR >= 30 && $DUR <= 90)}" || OK=nao
+          [ "$PROBLEMAS" = "0" ] || OK=nao
+          echo "ok=$OK" >> "$GITHUB_OUTPUT"
+          [ "$OK" = "sim" ] || echo "O vídeo NÃO passou na conferência: não vai ser postado." | tee -a resultado-montagem.txt
+
+      - name: Guardar o MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: parte-pronta
+          path: |
+            Videos Prontos/*.mp4
+            Videos Prontos/*DESCRICAO.txt
+          retention-days: 14
+
+      - name: Postar no YouTube
+        if: steps.v.outputs.pode_postar == 'sim' && steps.qa.outputs.ok == 'sim'
+        env:
+          GOOGLE_CLIENT_JSON: ${{ secrets.GOOGLE_CLIENT_JSON }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          VIDEO: ${{ steps.v.outputs.video }}
+        run: |
+          [ -f "Videos Prontos/postados.json" ] || echo "{}" > "Videos Prontos/postados.json"
+          MODO=$(node -p "require('./postagem.json').modo || 'agendado'")
+          HORA=$(node -p "require('./postagem.json').hora || '18:00'")
+          case "$MODO" in
+            agendado) node tools/youtube.mjs "Videos Prontos/$VIDEO" "--agendar=$HORA" ;;
+            publico)  node tools/youtube.mjs "Videos Prontos/$VIDEO" --publico ;;
+            *)        node tools/youtube.mjs "Videos Prontos/$VIDEO" ;;
+          esac
+
+      - name: Guardar o registro no repositório
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f "Videos Prontos/postados.json" resultado-montagem.txt 2>/dev/null || true
+          git commit -m "Registro da montagem" || echo "Nada para registrar"
+          git pull --rebase origin main || true
+          git push origin HEAD:main || echo "Não consegui enviar o registro"

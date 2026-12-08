@@ -10,9 +10,16 @@ export const TOTAL = 1410;            // 47 s na coreografia: falas até 42,1 s 
 export const POLL = 42.4;             // começa a tela "O que você faria?" (tempo da coreografia)
 // A coreografia foi montada sobre a 1ª gravação (Kokoro). A voz final (Gemini) tem outros tempos: ANCH liga
 // [tempo na voz final, tempo na coreografia] no começo de cada fala, e tudo estica junto.
+// Calculado sozinho: o começo de cada fala na voz final (lines.json) liga ao começo da mesma fala na coreografia
+// (lines_cena.json). Assim, se as vozes forem geradas de novo (no GitHub, por exemplo), tudo se ajusta.
+import FINAL from "./lines.json";
+import CENA from "./lines_cena.json";
+type Fala = { t0: number; t1: number };
+const lf = FINAL as Fala[], lc = CENA as Fala[];
+if (lf.length !== lc.length) throw new Error(`lines.json tem ${lf.length} falas e lines_cena.json tem ${lc.length}`);
 export const ANCH: [number, number][] = [
-  [0, 0], [3.27, 3.84], [7.9, 7.73], [12.78, 11.65], [16.15, 15.17], [18.48, 17.32], [22.58, 21.22],
-  [27.3, 25.12], [34.55, 30.58], [40.02, 35.3], [43.34, 39.16], [45.75, 41.3], [46.85, 42.4],
+  [0, 0], ...lf.slice(1).map((l, i): [number, number] => [l.t0, lc[i + 1].t0]),
+  [lf[lf.length - 1].t1, lc[lc.length - 1].t1], [lf[lf.length - 1].t1 + 1.1, POLL],
 ];
 const interp = (x: number, i: 0 | 1) => {
   const j = 1 - i;
