@@ -68,6 +68,9 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji fonts-dejavu > /dev/null
+          # bibliotecas que o navegador do Remotion (Chrome Headless Shell) precisa no Linux
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm1 libxrandr2 \
+            libxkbcommon0 libxfixes3 libxcomposite1 libxdamage1 libpango-1.0-0 libcairo2 libcups2 libasound2t64 > /dev/null || true
           npm ci || npm install
           python -m pip install -q numpy scipy
 
@@ -78,10 +81,14 @@ jobs:
           SAIDA: ${{ steps.v.outputs.saida }}
           SRC: ${{ steps.v.outputs.src }}
         run: |
+          # falas já geradas antes ficam guardadas em <parte>/falas (não gastam cota de novo)
+          mkdir -p "$SAIDA/falas" "$P/falas"
+          cp "$P"/falas/*.pcm "$SAIDA/falas/" 2>/dev/null || true
           # modelo principal; se a cota grátis do dia acabar, termina as falas que faltam com o outro modelo
           python tools/voz_gemini.py "$P/roteiro.txt" "$SAIDA" gemini-3.8-flash-tts \
             || python tools/voz_gemini.py "$P/roteiro.txt" "$SAIDA" gemini-2.5-flash-preview-tts gemini-3.8-flash-tts
           cp "$SAIDA/lines.json" "$SRC/lines.json"
+          cp "$SAIDA"/falas/*.pcm "$P/falas/"
 
       - name: Som
         env:
@@ -96,7 +103,12 @@ jobs:
           SAIDA: ${{ steps.v.outputs.saida }}
           COMP: ${{ steps.v.outputs.comp }}
         run: |
-          npx remotion render src/index.ts "$COMP" "$SAIDA/video_mudo.mp4" --codec h264 --crf 18 --gl=swangle --concurrency=2 --log=info 2>&1 | grep -v "Rendered\|Encoded" | tail -n 30
+          set -o pipefail
+          npx remotion browser ensure 2>&1 | tail -n 5
+          # o registro completo fica no artefato (render.log); aqui aparece só o fim
+          npx remotion render src/index.ts "$COMP" "$SAIDA/video_mudo.mp4" --codec h264 --crf 18 --gl=swangle --concurrency=2 --log=verbose > "$SAIDA/render.log" 2>&1 \
+            || { echo "O RENDER FALHOU. Fim do registro:"; grep -v "Rendered\|Encoded" "$SAIDA/render.log" | tail -n 60; exit 1; }
+          grep -v "Rendered\|Encoded" "$SAIDA/render.log" | tail -n 15
 
       - name: Juntar o som e conferir
         id: qa
@@ -117,13 +129,15 @@ jobs:
           echo "ok=$OK" >> "$GITHUB_OUTPUT"
           [ "$OK" = "sim" ] || echo "O vídeo NÃO passou na conferência: não vai ser postado." | tee -a resultado-montagem.txt
 
-      - name: Guardar o MP4
+      - name: Guardar o MP4 e os registros
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: parte-pronta
           path: |
             Videos Prontos/*.mp4
             Videos Prontos/*DESCRICAO.txt
+            out/**/render.log
           retention-days: 14
 
       - name: Postar no YouTube
@@ -147,7 +161,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
-          git add -f "Videos Prontos/postados.json" resultado-montagem.txt 2>/dev/null || true
+          git add -f "Videos Prontos/postados.json" resultado-montagem.txt series/*/partes/*/falas/*.pcm 2>/dev/null || true
           git commit -m "Registro da montagem" || echo "Nada para registrar"
           git pull --rebase origin main || true
           git push origin HEAD:main || echo "Não consegui enviar o registro"

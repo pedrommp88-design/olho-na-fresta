@@ -91,7 +91,9 @@ partes, linhas, t = [], [], 0.0
 for i, (quem, jeito, texto) in enumerate(falas):
     voz = VOZES[quem]
     nome = lambda mod: saida / "falas" / f"{i:02d}-{quem.lower()}-{hashlib.sha1(f'{mod}|{voz}|{jeito}|{texto}'.encode()).hexdigest()[:12]}.pcm"
-    arq = nome(MODELO_CACHE) if nome(MODELO_CACHE).exists() else nome(MODELO)
+    # reaproveita a fala já gerada com QUALQUER um dos modelos (o mesmo texto não gasta cota de novo)
+    ja = [nome(m) for m in (MODELO_CACHE, MODELO, "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts") if nome(m).exists()]
+    arq = ja[0] if ja else nome(MODELO)
     if not arq.exists():
         print(f"{quem:<10} {texto[:60]}")
         arq.write_bytes(falar(texto, voz, jeito, k))
