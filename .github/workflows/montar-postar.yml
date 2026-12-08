@@ -30,7 +30,7 @@ jobs:
     # "[testar]" na mensagem: monta e confere tudo, mas NUNCA posta
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[postar]') || contains(github.event.head_commit.message, '[testar]')
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 330   # o render 3D sem placa de vídeo leva horas (limite do GitHub: 360)
     steps:
       - uses: actions/checkout@v4
         with:
