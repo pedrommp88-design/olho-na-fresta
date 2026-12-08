@@ -28,6 +28,22 @@ Cada parte termina com uma decisão que o público vota nos comentários.
 - **Voto:** se `VOTOS.md` tiver a vencedora anotada, siga ela; se a linha estiver vazia (empate ou nenhum voto),
   siga a **opção padrão** (coluna "Padrão" de `EPISODIOS.md`) sem dizer que foi o público.
 
+## Prender a atenção (o objetivo do canal, pedido do Pedro)
+O canal existe para **chamar a atenção e deixar curioso**, para a pessoa assistir até o fim e querer a próxima parte.
+Toda parte precisa passar nestas regras antes do commit:
+- **Primeiros 2 segundos:** a 1ª fala já está no meio do perigo (um grito, uma ordem, uma pergunta assustada).
+  Nada de apresentação. Quem passa o dedo tem que parar.
+- **Uma pergunta aberta o tempo todo:** cada parte **responde uma** pergunta antiga e **abre uma nova, maior**.
+  Nunca resolva o mistério principal (o que é a neblina, o que o professor esconde, o que houve com o Caio).
+- **Pistas que deixam curioso:** algo que não bate (a localização no hospital, um nome errado na mensagem, o
+  professor sabendo demais). Mostre a pista e não explique na hora.
+- **Subida de tensão:** cada parte fica mais perigosa que a anterior. No meio da parte, um susto ou uma virada.
+- **Corte no pico:** a última fala antes da votação é o momento de maior tensão (algo entra, alguém some, uma voz
+  conhecida chama). Nunca termine numa cena calma.
+- **Votação difícil:** as duas opções têm que ser tentadoras e arriscadas. Ninguém pode achar a resposta óbvia.
+- **Ritmo:** falas curtas (até ~5 segundos cada), sem pausa morta, sem repetir o que o público já viu.
+- **Título:** promete o mistério sem contar o final (ex.: "...e minha 'mãe' bateu na porta 😨"). Sempre com "(Parte N)".
+
 ## Visual
 Bonecos 3D (`src/videos/dumont3d/chars.ts`), contorno preto, câmera em 1ª pessoa com lente olho de peixe, braços na
 tela, selo "PARTE N", legendas brancas (a voz imitada em vermelho-claro itálico). Lugares já prontos: a sala de aula,
