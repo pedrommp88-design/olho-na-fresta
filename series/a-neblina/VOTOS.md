@@ -7,3 +7,4 @@ anotado não é trocado. A rotina lê este arquivo antes de escrever a parte seg
 | Parte | Decisão | Vencedora (A ou B) | Anotado em |
 |---|---|---|---|
 | 1 | A: ABRIR / B: QUIETO | | |
+| 2 | A: SEGURAR / B: CORRER | | |
