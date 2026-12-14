@@ -3,7 +3,7 @@ name: Votos
 # conta os votos e anota a opção vencedora no VOTOS.md (só se a linha ainda estiver vazia).
 on:
   schedule:
-    - cron: '30 8 * * *'
+    - cron: '0 4 * * *'   # 1h da manhã em Brasília: bem antes da rotina das 7h (o GitHub às vezes atrasa horas)
   workflow_dispatch:
 
 permissions:

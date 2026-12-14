@@ -10,3 +10,4 @@ public/ep01/
 
 .env
 credenciais/
+__pycache__/

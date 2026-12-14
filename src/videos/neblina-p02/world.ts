@@ -1,4 +1,5 @@
-// Mundo de A Neblina #1: sala de aula, quadra lá fora, paredão de neblina, vulto do Caio, Bia, professor, seus braços.
+// Mundo de A Neblina #2: sala de aula, corredor tomado pela neblina atrás da porta, celular do Caio no chão,
+// paredão de neblina, Bia, professor, seus braços e a neblina que se junta atrás de você.
 import * as THREE from "three";
 import { Char, toon } from "../dumont3d/chars";
 import { NOINK } from "../pisa/ink";
@@ -40,6 +41,7 @@ export class FogWorld {
   door: THREE.Group; doorShadow: THREE.Mesh;
   arms: THREE.Group; armL: THREE.Group; armR: THREE.Group; phone: THREE.Group; screen: THREE.Mesh;
   texChat: THREE.Texture; texMap: THREE.Texture;
+  floorPhone: THREE.Group; floorScreen: THREE.Mesh; corridorFog: THREE.Sprite[] = []; figura: THREE.Sprite[] = [];
 
   constructor() {
     const R = this.root;
@@ -102,6 +104,28 @@ export class FogWorld {
       m.layers.set(NOINK); m.renderOrder = 3; m.userData = { i }; this.floorFog.push(m); R.add(m);
     }
 
+    // ---------------- corredor atrás da porta (x de -6,1 a -9,6), tomado pela neblina
+    R.add(mesh(new THREE.PlaneGeometry(3.6, 30).rotateX(-Math.PI / 2), toon("#9a9488"), V(-7.85, 0.005, -2)));
+    R.add(mesh(box(3.6, 0.2, 30), toon("#e8e4da"), V(-7.85, 3.3, -2)));
+    R.add(mesh(box(0.25, 3.4, 30), toon("#d9d2c0"), V(-9.7, 1.7, -2)));
+    for (let z = -12; z <= 8; z += 0.9) R.add(mesh(box(0.35, 1.9, 0.8), toon(z % 1.8 < 0.9 ? "#5f7f9a" : "#557590"), V(-9.45, 0.95, z), { cast: true })); // armários
+    for (let i = 0; i < 30; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: "#f4f7f8", transparent: true, depthWrite: false, opacity: 0.0 }));
+      sp.layers.set(NOINK); sp.userData = { z: -9 + ((i * 53) % 18), y: 0.4 + (i % 5) * 0.6, k: 1.8 + (i % 3) * 0.9, x: -7.0 - (i % 4) * 0.7 };
+      this.corridorFog.push(sp); R.add(sp);
+    }
+    // a "figura": neblina que se junta, da altura de uma pessoa, entre você e a porta (nunca vira gente)
+    for (let i = 0; i < 9; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: "#eef2f4", transparent: true, depthWrite: false, opacity: 0 }));
+      sp.layers.set(NOINK); sp.userData = { i }; this.figura.push(sp); R.add(sp);
+    }
+    // celular do Caio caído no chão, perto da porta
+    this.floorPhone = new THREE.Group();
+    this.floorPhone.add(mesh(box(0.13, 0.012, 0.24), toon("#15171d"), V(0, 0, 0)));
+    this.floorScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.118, 0.215).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
+    this.floorScreen.position.y = 0.007; this.floorScreen.layers.set(NOINK); this.floorPhone.add(this.floorScreen);
+    R.add(this.floorPhone);
+
     // ---------------- personagens
     this.bia = new Char({ shirt: "#2f9a8f", skin: "#e9b98e", hat: "curly", hair: "#5a3b2a", skirt: false });
     this.prof = new Char({ shirt: "#a8b3c4", skin: "#c99067", hat: "hair", hair: "#3a3a40", tie: "#7a2f3a", collar: true, mustache: true, scale: 1.08 });
@@ -121,8 +145,9 @@ export class FogWorld {
       g.add(s, h); return g;
     };
     this.armL = arm(); this.armR = arm();
-    this.texChat = chatTex([["Tô no corredor.|Vem rápido!", false]]);
-    this.texMap = chatTex([["Tô no corredor.|Vem rápido!", false]], "Caio", "ENVIADA HÁ 10 ANOS");
+    this.texChat = chatTex([["Não confia no|professor.", false]]);
+    this.texMap = chatTex([["Não confia no|professor.", false]], "Caio", "ENVIADA HÁ 10 ANOS");
+    (this.floorScreen.material as THREE.MeshBasicMaterial).map = this.texChat;
     this.phone = new THREE.Group();
     this.phone.add(new THREE.Mesh(box(0.13, 0.24, 0.012), toon("#15171d")));
     this.screen = new THREE.Mesh(new THREE.PlaneGeometry(0.118, 0.215), unlit(this.texChat)); this.screen.position.z = 0.007; this.screen.layers.set(NOINK);

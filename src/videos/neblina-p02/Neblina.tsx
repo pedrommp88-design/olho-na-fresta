@@ -1,4 +1,4 @@
-// A Neblina — Parte 2: suspense em primeira pessoa (~47 s). Acabamento da Torre de Pisa + lente olho de peixe,
+// A Neblina — Parte 2: suspense em primeira pessoa (~61 s). Acabamento da Torre de Pisa + lente olho de peixe,
 // legendas das falas, selo "PARTE 2", mensagem do celular no topo e a votação no final.
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
@@ -13,7 +13,7 @@ import { FogWorld } from "./world";
 import { updateWorld, focusAt } from "./animate";
 import { TOTAL_FINAL, FPS, POLL, T, shotAt, warpF, unwarp } from "./story";
 // tempos no vídeo final (a voz do Gemini); a cena 3D roda na coreografia via warpF
-const PN = unwarp(POLL), MSG = unwarp(T.msg), ABRE = unwarp(32.86), LOC = unwarp(T.data);
+const PN = unwarp(POLL), MSG = unwarp(T.msg), MSG_FIM = unwarp(T.msgFim), DATA = unwarp(T.data), DATA_FIM = unwarp(T.dataFim);
 import LINES from "./lines.json";
 
 export const NEBLINA02_FRAMES = TOTAL_FINAL;
@@ -37,7 +37,7 @@ const makeBloom = () => {
   return b;
 };
 const fwd = new THREE.Vector3();
-const CINF: Record<number, number> = { 1: 9, 2: 4, 3: 12, 4: 5, 5: 11, 6: 8, 7: 14, 8: 12, 9: 8, 10: 13, 11: 9 };
+const CINF: Record<number, number> = { 1: 9, 2: 6, 3: 10, 4: 6, 5: 12, 6: 10, 7: 8, 8: 7, 9: 10, 10: 8, 11: 9, 12: 7 };
 
 const Inner: React.FC = () => {
   const f = warpF(useCurrentFrame());
@@ -94,13 +94,14 @@ const Legenda: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 const Mensagem: React.FC<{ t: number }> = ({ t }) => {
-  if (t < MSG || t >= ABRE) return null;
-  const loc = t >= LOC;
-  const o = interpolate(t, [MSG, MSG + 0.25], [0, 1], { extrapolateRight: "clamp" });
+  const msg = t >= MSG && t < MSG_FIM, data = t >= DATA && t < DATA_FIM;
+  if (!msg && !data) return null;
+  const t0 = msg ? MSG : DATA;
+  const o = interpolate(t, [t0, t0 + 0.25], [0, 1], { extrapolateRight: "clamp" });
   return (
     <div style={{ position: "absolute", top: 150, left: 60, right: 60, opacity: o, background: "#ffffff", borderRadius: 26, padding: "26px 34px", fontFamily: FONT, boxShadow: "0 8px 30px rgba(0,0,0,.35)" }}>
-      <div style={{ color: "#2f9a5f", fontWeight: 800, fontSize: 32 }}>{loc ? "📅 Data da mensagem" : "Caio"}</div>
-      <div style={{ color: "#111", fontWeight: 700, fontSize: 42, marginTop: 6 }}>{loc ? "Enviada há 10 anos" : "Tô no corredor. Vem rápido!"}</div>
+      <div style={{ color: data ? "#c8323f" : "#2f9a5f", fontWeight: 800, fontSize: 32 }}>{data ? "📅 Data da mensagem" : "Caio"}</div>
+      <div style={{ color: "#111", fontWeight: 700, fontSize: 42, marginTop: 6 }}>{data ? "Enviada há 10 anos" : "Não confia no professor."}</div>
     </div>
   );
 };
@@ -117,8 +118,8 @@ const Votacao: React.FC<{ t: number }> = ({ t }) => {
     <AbsoluteFill style={{ background: `rgba(10,14,20,${0.6 * o})`, opacity: o, justifyContent: "center", padding: "0 90px", fontFamily: FONT }}>
       <div style={{ color: "#fff", fontWeight: 900, fontSize: 84, textAlign: "center", lineHeight: 1.05 }}>O QUE VOCÊ FARIA?</div>
       <div style={{ color: "#f2c14e", fontWeight: 800, fontSize: 36, textAlign: "center", marginTop: 18 }}>COMENTA UMA PALAVRA 👇</div>
-      {btn("#c8323f", "✋", "SEGURAR", "prende a porta com o professor", 0.3)}
-      {btn("#2f5fa8", "🏃", "CORRER", "foge pela janela, rumo à neblina", 0.5)}
+      {btn("#c8323f", "👀", "OLHAR", "vira e encara a voz da \"mãe\"", 0.3)}
+      {btn("#2f5fa8", "🏃", "CORRER", "foge pelo corredor sem olhar pra trás", 0.5)}
       <div style={{ color: "rgba(255,255,255,.85)", fontWeight: 700, fontSize: 32, textAlign: "center", marginTop: 34 }}>A mais votada decide a PARTE 3</div>
     </AbsoluteFill>
   );
