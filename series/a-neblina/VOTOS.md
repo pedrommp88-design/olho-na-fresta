@@ -7,4 +7,4 @@ anotado não é trocado. A rotina lê este arquivo antes de escrever a parte seg
 | Parte | Decisão | Vencedora (A ou B) | Anotado em |
 |---|---|---|---|
 | 1 | A: ABRIR / B: QUIETO | A | 09/12/2026 (contagem automática: ABRIR 2 x QUIETO 1) |
-| 2 | A: OLHAR / B: CORRER | | |
+| 2 | A: OLHAR / B: CORRER | B | 16/12/2026 (contagem automática: OLHAR 0 x CORRER 1) |
