@@ -1,0 +1,93 @@
+[
+ {
+  "texto": "Corre, Bia! Não olha pra trás!",
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 0,
+  "t1": 2.5
+ },
+ {
+  "texto": "Tô aqui! Só que a voz tá atrás da gente!",
+  "voz": "bia",
+  "quem": "BIA",
+  "t0": 2.85,
+  "t1": 7.017
+ },
+ {
+  "texto": "Filho, por que você tá fugindo de mim?",
+  "voz": "mae@estranha",
+  "quem": "MAE",
+  "t0": 7.367,
+  "t1": 10.7
+ },
+ {
+  "texto": "Não responde! A neblina só entra em quem responde!",
+  "voz": "professor",
+  "quem": "PROFESSOR",
+  "t0": 11.05,
+  "t1": 14.8
+ },
+ {
+  "texto": "Professor, o que aconteceu com o Caio de dez anos atrás?",
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 15.15,
+  "t1": 19.733
+ },
+ {
+  "texto": "Ele correu por este corredor. E nunca chegou na escada.",
+  "voz": "professor",
+  "quem": "PROFESSOR",
+  "t0": 20.083,
+  "t1": 24.25
+ },
+ {
+  "texto": "Então a neblina já levou outro Caio aqui?",
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 24.6,
+  "t1": 27.933
+ },
+ {
+  "texto": "Gente... tem alguém parado no fim do corredor.",
+  "voz": "bia",
+  "quem": "BIA",
+  "t0": 28.283,
+  "t1": 31.617
+ },
+ {
+  "texto": "É o Caio! Caio? Vem com a gente!",
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 31.967,
+  "t1": 35.3
+ },
+ {
+  "texto": "Ele virou. O rosto dele tá todo branco, sem nada.",
+  "voz": "bia",
+  "quem": "BIA",
+  "t0": 35.65,
+  "t1": 39.817
+ },
+ {
+  "texto": "Obrigada por correr até mim, filho.",
+  "voz": "mae@estranha",
+  "quem": "MAE",
+  "t0": 40.167,
+  "t1": 42.667
+ },
+ {
+  "texto": "A voz da minha mãe saiu da boca do Caio!",
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 43.017,
+  "t1": 47.183
+ },
+ {
+  "texto": "A mão do Caio tá esticando pra você. Decide agora!",
+  "voz": "professor",
+  "quem": "PROFESSOR",
+  "t0": 47.533,
+  "t1": 51.7
+ }
+]
