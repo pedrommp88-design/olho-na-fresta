@@ -1,0 +1,93 @@
+[
+ {
+  "texto": "Desce, Bia! A mão do Caio quase me pegou!",
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 0,
+  "t1": 3.75
+ },
+ {
+  "texto": "A gente deixou o Caio lá em cima!",
+  "voz": "bia",
+  "quem": "BIA",
+  "t0": 4.1,
+  "t1": 7.433
+ },
+ {
+  "texto": "Aquilo não era o Caio! Continuem descendo!",
+  "voz": "professor",
+  "quem": "PROFESSOR",
+  "t0": 7.783,
+  "t1": 10.7
+ },
+ {
+  "texto": "Professor, esta escola tem subsolo?",
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 11.05,
+  "t1": 13.133
+ },
+ {
+  "texto": "Não tem. Dez anos atrás eu desci esta escada. Com o outro Caio.",
+  "voz": "professor",
+  "quem": "PROFESSOR",
+  "t0": 13.483,
+  "t1": 18.9
+ },
+ {
+  "texto": "E o que aconteceu com ele lá embaixo?",
+  "voz": "bia",
+  "quem": "BIA",
+  "t0": 19.25,
+  "t1": 22.583
+ },
+ {
+  "texto": "Eu voltei sozinho. E nunca contei pra ninguém.",
+  "voz": "professor",
+  "quem": "PROFESSOR",
+  "t0": 22.933,
+  "t1": 26.267
+ },
+ {
+  "texto": "Filho, volta. Aqui em cima está quentinho.",
+  "voz": "mae@estranha",
+  "quem": "MAE",
+  "t0": 26.617,
+  "t1": 29.533
+ },
+ {
+  "texto": "Meu celular vibrou. É uma mensagem do Caio!",
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 29.883,
+  "t1": 33.217
+ },
+ {
+  "texto": "Enviada agora: não abre a porta lá de baixo.",
+  "voz": "bia",
+  "quem": "BIA",
+  "t0": 33.567,
+  "t1": 37.317
+ },
+ {
+  "texto": "O Caio ficou lá em cima. Quem mandou isso?",
+  "voz": "professor",
+  "quem": "PROFESSOR",
+  "t0": 37.667,
+  "t1": 41.417
+ },
+ {
+  "texto": "Filho, abre. Eu tô aqui embaixo.",
+  "voz": "mae@estranha",
+  "quem": "MAE",
+  "t0": 41.767,
+  "t1": 44.267
+ },
+ {
+  "texto": "A voz tá em cima e embaixo ao mesmo tempo!",
+  "voz": "voce",
+  "quem": "VOCE",
+  "t0": 44.617,
+  "t1": 48.783
+ }
+]
